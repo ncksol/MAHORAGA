@@ -164,8 +164,10 @@ describe("Azure OpenAI Provider", () => {
 
       const call = mockFetch.mock.calls[0] as [string, RequestInit];
       const body = JSON.parse(call[1].body as string) as Record<string, unknown>;
-      expect(body.temperature).toBe(0.2);
-      expect(body.max_tokens).toBe(500);
+      // Temperature is intentionally omitted for Azure OpenAI (reasoning models only support default)
+      expect(body.temperature).toBeUndefined();
+      // Azure OpenAI uses max_completion_tokens instead of max_tokens
+      expect(body.max_completion_tokens).toBe(500);
     });
   });
 });

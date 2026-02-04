@@ -27,22 +27,29 @@ export function createLLMProvider(env: Env): LLMProvider | null {
 
   switch (providerType) {
     case "azure-openai": {
-      if (
-        !env.AZURE_OPENAI_API_KEY ||
-        !env.AZURE_OPENAI_ENDPOINT ||
-        !env.AZURE_OPENAI_DEPLOYMENT
-      ) {
+      const hasApiKey = !!env.AZURE_OPENAI_API_KEY;
+      const hasEntraId = !!(env.AZURE_TENANT_ID && env.AZURE_CLIENT_ID && env.AZURE_CLIENT_SECRET);
+
+      if (!env.AZURE_OPENAI_ENDPOINT || !env.AZURE_OPENAI_DEPLOYMENT) {
+        console.warn("LLM_PROVIDER=azure-openai requires AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT");
+        return null;
+      }
+
+      if (!hasApiKey && !hasEntraId) {
         console.warn(
-          "LLM_PROVIDER=azure-openai requires AZURE_OPENAI_API_KEY, AZURE_OPENAI_ENDPOINT, and AZURE_OPENAI_DEPLOYMENT"
+          "LLM_PROVIDER=azure-openai requires either AZURE_OPENAI_API_KEY or Entra ID credentials (AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET)"
         );
         return null;
       }
 
       return createAzureOpenAIProvider({
-        apiKey: env.AZURE_OPENAI_API_KEY,
         endpoint: env.AZURE_OPENAI_ENDPOINT,
         deployment: env.AZURE_OPENAI_DEPLOYMENT,
         apiVersion: env.AZURE_OPENAI_API_VERSION ?? "2024-02-01",
+        apiKey: env.AZURE_OPENAI_API_KEY,
+        tenantId: env.AZURE_TENANT_ID,
+        clientId: env.AZURE_CLIENT_ID,
+        clientSecret: env.AZURE_CLIENT_SECRET,
       });
     }
 
@@ -109,8 +116,12 @@ export function isLLMConfigured(env: Env): boolean {
   const providerType = (env.LLM_PROVIDER as LLMProviderType) ?? "openai-raw";
 
   switch (providerType) {
-    case "azure-openai":
-      return !!(env.AZURE_OPENAI_API_KEY && env.AZURE_OPENAI_ENDPOINT && env.AZURE_OPENAI_DEPLOYMENT);
+    case "azure-openai": {
+      const hasEndpoint = !!(env.AZURE_OPENAI_ENDPOINT && env.AZURE_OPENAI_DEPLOYMENT);
+      const hasApiKey = !!env.AZURE_OPENAI_API_KEY;
+      const hasEntraId = !!(env.AZURE_TENANT_ID && env.AZURE_CLIENT_ID && env.AZURE_CLIENT_SECRET);
+      return hasEndpoint && (hasApiKey || hasEntraId);
+    }
     case "cloudflare-gateway":
       return !!(
         env.CLOUDFLARE_AI_GATEWAY_ACCOUNT_ID &&
