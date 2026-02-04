@@ -286,6 +286,20 @@ export default function App() {
     return <SetupWizard onComplete={() => setShowSetup(false)} />
   }
 
+  // Loading state - no error yet and no status
+  if (!error && !status) {
+    return (
+      <div className="min-h-screen bg-hud-bg flex items-center justify-center p-6">
+        <Panel title="CONNECTING" className="max-w-md w-full">
+          <div className="text-center py-8">
+            <div className="text-hud-primary text-2xl mb-4 animate-pulse">LOADING...</div>
+            <p className="text-hud-text-dim text-sm">Connecting to MAHORAGA agent</p>
+          </div>
+        </Panel>
+      </div>
+    )
+  }
+
   if (error && !status) {
     const isAuthError = error.includes('Unauthorized')
     return (
@@ -755,8 +769,8 @@ export default function App() {
                         <div className="flex justify-between items-center mb-1">
                           <span className="hud-value-sm">{symbol}</span>
                           <div className="flex items-center gap-2">
-                            <span className={clsx('hud-label', getQualityColor(research.entry_quality))}>
-                              {research.entry_quality.toUpperCase()}
+                            <span className={clsx('hud-label', getQualityColor(research.entry_quality || ''))}>
+                              {(research.entry_quality || 'unknown').toUpperCase()}
                             </span>
                             <span className={clsx('hud-value-sm font-bold', getVerdictColor(research.verdict))}>
                               {research.verdict}
