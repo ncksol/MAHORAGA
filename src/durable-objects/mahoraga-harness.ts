@@ -40,6 +40,7 @@ import type { Env } from "../env.d";
 import { createAlpacaProviders } from "../providers/alpaca";
 import { createLLMProvider } from "../providers/llm/factory";
 import type { Account, LLMProvider, MarketClock, Position } from "../providers/types";
+import { safeValidateAgentConfig } from "../schemas/agent-config";
 
 // ============================================================================
 // SECTION 1: TYPES & CONFIGURATION
@@ -1136,8 +1137,16 @@ export class MahoragaHarness extends DurableObject<Env> {
   }
 
   private async handleUpdateConfig(request: Request): Promise<Response> {
-    const body = (await request.json()) as Partial<AgentConfig>;
-    this.state.config = { ...this.state.config, ...body };
+    const body = await request.json() as Record<string, unknown>;
+    const merged = { ...this.state.config, ...body };
+    const validation = safeValidateAgentConfig(merged);
+    if (!validation.success) {
+      return new Response(
+        JSON.stringify({ error: "Invalid config", details: validation.error.errors }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    this.state.config = merged as AgentConfig;
     this.initializeLLM();
     await this.persist();
     return this.jsonResponse({ ok: true, config: this.state.config });
