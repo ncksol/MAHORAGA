@@ -1846,7 +1846,7 @@ JSON response:
           },
           { role: "user", content: prompt },
         ],
-        max_tokens: 250,
+        max_tokens: 2000,
         temperature: 0.3,
         response_format: { type: "json_object" },
       });
@@ -2251,7 +2251,7 @@ JSON response:
           },
           { role: "user", content: prompt },
         ],
-        max_tokens: 250,
+        max_tokens: 2000,
         temperature: 0.3,
         response_format: { type: "json_object" },
       });
@@ -2391,7 +2391,7 @@ Provide a brief risk assessment and recommendation (HOLD, SELL, or ADD). JSON fo
           { role: "system", content: "You are a position risk analyst. Be concise. Output valid JSON only." },
           { role: "user", content: prompt },
         ],
-        max_tokens: 200,
+        max_tokens: 2000,
         temperature: 0.3,
         response_format: { type: "json_object" },
       });
@@ -2535,7 +2535,7 @@ Response format:
           },
           { role: "user", content: prompt },
         ],
-        max_tokens: 800,
+        max_tokens: 2000,
         temperature: 0.4,
         response_format: { type: "json_object" },
       });
